@@ -1,0 +1,19 @@
+{
+  // mypy (CI) is the authority on types. Pylance stays on "basic" so it flags
+  // real mistakes while writing, without duplicating strict-mode noise.
+  "python.analysis.typeCheckingMode": "basic",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+      // Sorts and removes unused imports (ruff lint rules I and F401).
+      "source.organizeImports.ruff": "explicit",
+      "source.fixAll.ruff": "explicit"
+    }
+  },
+
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true
+}

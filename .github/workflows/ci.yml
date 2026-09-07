@@ -1,0 +1,46 @@
+name: LLM Api Gateway CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+# Cancel prev runs and keep only latest
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+
+    # The config has no defaults for the connection strings, and importing the
+    # app reads the config. Declared here so the requirement is explicit.
+    env:
+      GATEWAY_ENVIRONMENT: dev
+      GATEWAY_LOG_LEVEL: info
+      GATEWAY_DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      GATEWAY_REDIS_URL: redis://localhost:6379/0
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - run: uv sync --frozen
+
+      # `!cancelled()` keeps the remaining checks running after a failure, so a
+      # single run reports every problem instead of just the first one.
+      - run: uv run ruff check .
+        if: ${{ !cancelled() }}
+      - run: uv run ruff format --check .
+        if: ${{ !cancelled() }}
+      - run: uv run mypy
+        if: ${{ !cancelled() }}
+      - run: uv run pytest
+        if: ${{ !cancelled() }}
