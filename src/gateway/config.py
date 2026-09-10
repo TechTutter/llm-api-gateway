@@ -1,5 +1,6 @@
 from enum import StrEnum
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import PostgresDsn, RedisDsn
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -30,6 +31,7 @@ class Config(BaseSettings):
     redis_url: RedisDsn
 
     log_level: LogLevel = LogLevel.INFO
+    models_file: Path = Path("config/models.yaml")
 
 
 @lru_cache(maxsize=1)

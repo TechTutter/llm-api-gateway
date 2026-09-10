@@ -4,6 +4,16 @@
   "python.analysis.typeCheckingMode": "basic",
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
 
+  // Suggest symbols from files that are not imported yet; accepting one adds
+  // the import. Off by default in Pylance.
+  "python.analysis.autoImportCompletions": true,
+  "python.analysis.indexing": true,
+  "python.analysis.packageIndexDepths": [
+    { "name": "pydantic", "depth": 2 },
+    { "name": "fastapi", "depth": 2 },
+    { "name": "httpx", "depth": 2 }
+  ],
+
   "[python]": {
     "editor.defaultFormatter": "charliermarsh.ruff",
     "editor.formatOnSave": true,

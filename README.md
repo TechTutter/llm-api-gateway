@@ -47,16 +47,27 @@ uv run uvicorn gateway.main:app --reload
 
 ## 📐 Architecture
 
-Not built yet — routing, streaming, auth, rate limiting and cost tracking are
-the milestones ahead. What exists today:
+The provider abstraction is in place; the streaming endpoint is next. What
+exists today:
 
 ```
 src/gateway/
-├── app.py        # FastAPI instance
-├── config.py     # settings, read once per process
-├── main.py       # composition root: mounts the routers
-└── health/       # GET /health
+├── app.py          # FastAPI instance
+├── config.py       # settings, read once per process
+├── main.py         # composition root: mounts the routers
+├── health/         # GET /health
+├── chat/           # normalized domain models: ChatRequest, Chunk, Usage
+└── provider/
+    ├── base.py     # Provider Protocol: stream(request) -> AsyncIterator[Chunk]
+    ├── mock.py     # replays a fixed text with controllable timing
+    ├── models.py   # schema of config/models.yaml
+    └── registry.py # model name -> provider, resolved at startup
 ```
+
+Providers do not inherit from anything: `Provider` is a `typing.Protocol`, so an
+adapter is a plain class with a `stream` method and the core never depends on
+it. `config/models.yaml` maps a public model name to an upstream, and holds no
+credentials — only the name of the environment variable that does.
 
 ## ✅ Quality gates
 
