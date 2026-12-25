@@ -69,6 +69,10 @@ adapter is a plain class with a `stream` method and the core never depends on
 it. `config/models.yaml` maps a public model name to an upstream, and holds no
 credentials — only the name of the environment variable that does.
 
+**One deliberate divergence from OpenAI:** `max_tokens` is required. The budget
+in M3 reserves an upper bound before calling upstream, and without a declared
+ceiling there is nothing to reserve.
+
 ## ✅ Quality gates
 
 Every push runs the same four commands you can run locally:

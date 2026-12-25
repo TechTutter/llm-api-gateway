@@ -38,6 +38,8 @@ services:
       GATEWAY_LOG_LEVEL: info
       GATEWAY_DATABASE_URL: postgresql://gateway:gateway@postgres:5432/gateway
       GATEWAY_REDIS_URL: redis://redis:6379/0
+      # Not GATEWAY_-prefixed: the registry reads these straight from the env.
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
     depends_on:
       postgres:
         condition: service_healthy

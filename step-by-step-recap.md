@@ -1,0 +1,2 @@
+- uv init -> pinned python to 3.12 with `uv python pin 3.12`
+- created some modules with empty `__init__.py` file.

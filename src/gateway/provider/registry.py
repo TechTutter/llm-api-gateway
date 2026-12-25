@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import yaml
@@ -5,8 +6,13 @@ import yaml
 from gateway.provider.base import Provider
 from gateway.provider.mock import MockProvider
 from gateway.provider.models import Model, ModelsConfigFile, ModelType
+from gateway.provider.openai import OpenaiProviderAdapter
 
 MOCK_TEXT = "The quick brown fox jumps over the lazy dog."
+
+
+class ConfigurationError(Exception):
+    """The models file is valid but cannot be turned into a working provider."""
 
 
 class UnknownModelError(Exception):
@@ -22,6 +28,29 @@ def load_models_file(path: Path) -> ModelsConfigFile:
     return ModelsConfigFile.model_validate(raw)
 
 
+def require(model: Model, field: str, value: str | None) -> str:
+    if value is None:
+        raise ConfigurationError(f"model {model.name!r} needs {field}")
+
+    return value
+
+
+def require_env(model: Model, variable: str | None) -> str:
+    """Read the key the models file points at.
+
+    Missing credentials fail at startup with the variable named, rather than as
+    a 401 the first real user runs into.
+    """
+    name = require(model, "api_key_env", variable)
+    key = os.environ.get(name)
+    if not key:
+        raise ConfigurationError(
+            f"model {model.name!r} needs {name} set in the environment"
+        )
+
+    return key
+
+
 def build_provider(model: Model) -> Provider:
     """Pick the concrete class for a config entry.
 
@@ -31,7 +60,13 @@ def build_provider(model: Model) -> Provider:
     match model.type:
         case ModelType.MOCK:
             return MockProvider(MOCK_TEXT)
-        case ModelType.OPENAI | ModelType.ANTHROPIC:
+        case ModelType.OPENAI:
+            return OpenaiProviderAdapter(
+                base_url=require(model, "base_url", model.base_url),
+                api_key=require_env(model, model.api_key_env),
+                model=model.model,
+            )
+        case ModelType.ANTHROPIC:
             raise NotImplementedError(f"adapter not written yet: {model.type}")
 
 
